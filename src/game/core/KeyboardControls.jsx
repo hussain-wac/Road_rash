@@ -15,15 +15,18 @@ export const Controls = {
   forward: "forward",
   left: "left",
   right: "right",
+  attackLeft: "attackLeft",
+  attackRight: "attackRight",
 };
 
 export default function KeyboardControls({ children }) {
-  // Memoize the key map so the provider doesn't re-create on each render
   const keyMap = useMemo(
     () => [
       { name: Controls.forward, keys: ["KeyW", "ArrowUp"] },
       { name: Controls.left, keys: ["KeyA", "ArrowLeft"] },
       { name: Controls.right, keys: ["KeyD", "ArrowRight"] },
+      { name: Controls.attackLeft, keys: ["KeyQ"] },
+      { name: Controls.attackRight, keys: ["KeyE"] },
     ],
     []
   );

@@ -1,27 +1,49 @@
 import { atom } from "jotai";
+import { MAX_HEALTH } from "../game/core/constants";
 
 /**
  * gameStore.js — Jotai atoms for shared game state.
  *
- * Why Jotai instead of prop-drilling or context?
- *   • Fine-grained subscriptions — only components that READ an atom re-render.
- *   • The player controller WRITES position/rotation every frame,
- *     but only the camera (and HUD) need to read them.
- *   • Zero boilerplate compared to Zustand for this simple case.
- *
- * These atoms are intentionally primitive (arrays, numbers) so
- * Three.js objects aren't stored in React state (which would
- * trigger unnecessary serialisation).
+ * Architecture:
+ *   • Primitive values only — avoids Three.js object serialisation.
+ *   • Player controller WRITES, camera/HUD READ — one-way data flow.
+ *   • Combat events are transient — written on hit, consumed by effects.
+ *   • Racer registry is a ref-based Map (not an atom) to avoid re-renders
+ *     on every frame's position update. Only the CombatSystem reads it.
  */
 
-// Player world position [x, y, z] — updated every frame by PlayerController
+// ─── Player Movement ──────────────────────────────────────
 export const playerPositionAtom = atom([0, 0.5, 0]);
-
-// Player rotation quaternion [x, y, z, w] — updated every frame
 export const playerRotationAtom = atom([0, 0, 0, 1]);
-
-// Current forward speed (scalar, m/s) — for HUD display
 export const speedAtom = atom(0);
-
-// Player's forward direction as euler Y rotation (radians)
 export const playerYRotationAtom = atom(0);
+
+// ─── Player Health ────────────────────────────────────────
+export const playerHealthAtom = atom(MAX_HEALTH);
+
+// ─── Player Combat State ──────────────────────────────────
+// "idle" | "attacking_left" | "attacking_right" | "knocked_down" | "recovering"
+export const playerCombatStateAtom = atom("idle");
+
+// ─── Combat Events (transient — for triggering effects) ──
+// { type: "hit"|"knockdown", attackerId, targetId, side, damage, position, timestamp }
+export const combatEventAtom = atom(null);
+
+// ─── Emotional Feedback Triggers ──────────────────────────
+export const slowMotionAtom = atom(false);
+export const cameraShakeAtom = atom(0); // shake intensity (0 = none)
+export const screenFlashAtom = atom(null); // { color, timestamp }
+
+// ─── AI Racer Health (indexed by racer ID) ────────────────
+export const aiHealthAtom = atom({
+  ai_0: MAX_HEALTH,
+  ai_1: MAX_HEALTH,
+  ai_2: MAX_HEALTH,
+});
+
+// ─── AI Combat States ─────────────────────────────────────
+export const aiCombatStatesAtom = atom({
+  ai_0: "racing",
+  ai_1: "racing",
+  ai_2: "racing",
+});
